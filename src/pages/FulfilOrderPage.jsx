@@ -523,7 +523,7 @@ export default function FulfilOrderPage() {
 
             <div>
               <label className="block text-sm font-medium mb-1.5">
-                Email <span className="text-[rgb(var(--muted-foreground))] font-normal">(recommended for Paystack)</span>
+                Email <span className="text-[rgb(var(--muted-foreground))] font-normal"></span>
               </label>
               <input
                 type="email"
@@ -536,7 +536,7 @@ export default function FulfilOrderPage() {
               />
               {errors.email && <p className="text-xs text-red-500 mt-1">{errors.email}</p>}
               <p className="text-[11px] text-[rgb(var(--muted-foreground))] mt-1">
-                If empty, we use a valid proxy email from your phone for Paystack only.
+                
               </p>
             </div>
             <div>
@@ -625,7 +625,7 @@ export default function FulfilOrderPage() {
             )}
           </button>
           <p className="text-center text-xs text-[rgb(var(--muted-foreground))]">
-            Secure payment via Paystack (card, bank, USSD). Test keys work in test mode.
+            Secure payment via Paystack (card, bank, USSD).
           </p>
         </form>
       </div>
