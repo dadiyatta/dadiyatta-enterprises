@@ -1,0 +1,67 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 248 250 249;
+    --foreground: 26 26 26;
+    --card: 255 255 255;
+    --card-foreground: 26 26 26;
+    --primary: 11 110 79;
+    --primary-foreground: 255 255 255;
+    --accent: 244 180 0;
+    --accent-foreground: 26 26 26;
+    --muted: 243 244 246;
+    --muted-foreground: 107 114 128;
+    --border: 229 231 235;
+    --ring: 11 110 79;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 15 20 18;
+    --foreground: 248 250 249;
+    --card: 24 30 27;
+    --card-foreground: 248 250 249;
+    --primary: 15 138 99;
+    --primary-foreground: 255 255 255;
+    --accent: 244 180 0;
+    --accent-foreground: 26 26 26;
+    --muted: 30 36 33;
+    --muted-foreground: 156 163 175;
+    --border: 40 48 44;
+    --ring: 15 138 99;
+  }
+
+  * {
+    border-color: rgb(var(--border));
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: rgb(var(--background));
+    color: rgb(var(--foreground));
+    font-family: Inter, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
