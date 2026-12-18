@@ -17,21 +17,43 @@ export default function FulfilOrderPage() {
 
   useEffect(() => { loadFromApi() }, [loadFromApi])
 
-  // Restore payment link after returning from Paystack redirect
+  /**
+   * Session key for pending Paystack after order create.
+   * - New fulfilment (shop list has items): clear session → always show delivery form
+   * - Empty list + saved pending payment: restore success screen (return from Paystack)
+   * - Paid: clear session
+   */
   useEffect(() => {
+    const KEY = 'dadiyatta-last-payment'
     try {
-      const raw = sessionStorage.getItem('dadiyatta-last-payment')
+      const raw = sessionStorage.getItem(KEY)
       if (!raw) return
+
+      // Starting a new order with items in the list → discard old payment session
+      if (items.length > 0) {
+        sessionStorage.removeItem(KEY)
+        return
+      }
+
       const saved = JSON.parse(raw)
-      if (!saved?.paymentUrl || !saved?.orderRef) return
+      if (!saved?.orderRef) {
+        sessionStorage.removeItem(KEY)
+        return
+      }
+
+      // Empty cart + saved session = user may be returning from Paystack
       setOrderId(saved.orderId || null)
       setOrderRef(saved.orderRef)
       setOrderTotal(Number(saved.orderTotal) || 0)
-      setPaymentUrl(saved.paymentUrl)
+      setPaymentUrl(saved.paymentUrl || '')
       setAccessCode(saved.accessCode || '')
       setPayPublicKey(saved.publicKey || '')
       setSubmitted(true)
-      setSubmitNote('Continue payment with the Paystack link below if needed.')
+      setSubmitNote(
+        saved.paymentUrl
+          ? 'Continue payment with Paystack if needed.'
+          : 'Order saved. You can track it below.'
+      )
       if (saved.fullName || saved.phone) {
         setForm((prev) => ({
           ...prev,
@@ -41,9 +63,13 @@ export default function FulfilOrderPage() {
         }))
       }
     } catch {
-      /* ignore */
+      try {
+        sessionStorage.removeItem('dadiyatta-last-payment')
+      } catch {
+        /* ignore */
+      }
     }
-  }, [])
+  }, [items.length])
 
   const subtotal = getSubtotal()
   const discount = calculateDiscount(subtotal)
@@ -131,6 +157,11 @@ export default function FulfilOrderPage() {
             if (verify.paymentStatus === 'success' || verify.order?.paymentStatus === 'paid') {
               setPaymentStatus('paid')
               setSubmitNote('Payment successful. Order confirmed.')
+              try {
+                sessionStorage.removeItem('dadiyatta-last-payment')
+              } catch {
+                /* ignore */
+              }
             } else {
               setPaymentStatus('pending')
               setSubmitNote('Payment recorded. Awaiting confirmation.')
@@ -523,7 +554,7 @@ export default function FulfilOrderPage() {
 
             <div>
               <label className="block text-sm font-medium mb-1.5">
-                Email <span className="text-[rgb(var(--muted-foreground))] font-normal"></span>
+                Email <span className="text-[rgb(var(--muted-foreground))] font-normal">(recommended for Paystack)</span>
               </label>
               <input
                 type="email"
@@ -536,7 +567,7 @@ export default function FulfilOrderPage() {
               />
               {errors.email && <p className="text-xs text-red-500 mt-1">{errors.email}</p>}
               <p className="text-[11px] text-[rgb(var(--muted-foreground))] mt-1">
-                
+                If empty, we use a valid proxy email from your phone for Paystack only.
               </p>
             </div>
             <div>
@@ -625,7 +656,7 @@ export default function FulfilOrderPage() {
             )}
           </button>
           <p className="text-center text-xs text-[rgb(var(--muted-foreground))]">
-            Secure payment via Paystack (card, bank, USSD).
+            Secure payment via Paystack (card, bank, USSD). Test keys work in test mode.
           </p>
         </form>
       </div>
